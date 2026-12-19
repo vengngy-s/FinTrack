@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Field, Input } from '@/components/ui/input'
 import { Alert, Spinner } from '@/components/ui/misc'
 import { appBaseUrl, supabase } from '@/lib/supabase'
+import { authErrorMessage } from '@/lib/utils'
 
 export default function LoginPage() {
   const navigate = useNavigate()
@@ -34,7 +35,7 @@ export default function LoginPage() {
 
   async function resend() {
     const { error } = await supabase.auth.resend({ type: 'signup', email: email.trim(), options: { emailRedirectTo: appBaseUrl() } })
-    if (error) toast.error(error.message)
+    if (error) toast.error(authErrorMessage(error.message))
     else toast.success('Confirmation email sent again. Check your inbox.')
   }
 

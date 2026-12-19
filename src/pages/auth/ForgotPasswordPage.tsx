@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Field, Input } from '@/components/ui/input'
 import { Alert, Spinner } from '@/components/ui/misc'
 import { appBaseUrl, supabase } from '@/lib/supabase'
+import { authErrorMessage } from '@/lib/utils'
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = React.useState('')
@@ -18,7 +19,7 @@ export default function ForgotPasswordPage() {
     setBusy(true); setError(null)
     const { error } = await supabase.auth.resetPasswordForEmail(email.trim(), { redirectTo: `${appBaseUrl()}?recovery=1` })
     setBusy(false)
-    if (error) setError(error.message)
+    if (error) setError(authErrorMessage(error.message))
     else setSent(true)
   }
 

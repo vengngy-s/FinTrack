@@ -6,6 +6,7 @@ import { Button } from '@/components/ui/button'
 import { Field, Input } from '@/components/ui/input'
 import { Alert, Spinner } from '@/components/ui/misc'
 import { appBaseUrl, supabase } from '@/lib/supabase'
+import { authErrorMessage } from '@/lib/utils'
 
 type Errors = Partial<Record<'fullName' | 'email' | 'password' | 'confirm', string>>
 
@@ -43,7 +44,7 @@ export default function RegisterPage() {
       options: { data: { full_name: form.fullName.trim() }, emailRedirectTo: appBaseUrl() },
     })
     setBusy(false)
-    if (error) { setServerError(error.message); return }
+    if (error) { setServerError(authErrorMessage(error.message)); return }
     if (data.session) navigate('/', { replace: true })
     else setSentTo(form.email.trim())
   }
