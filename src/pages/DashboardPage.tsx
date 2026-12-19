@@ -86,7 +86,7 @@ export default function DashboardPage() {
                 <Button asChild variant="outline" className="justify-start"><Link to="/money-in"><ArrowDownCircle /> Record income</Link></Button>
                 <Button asChild variant="outline" className="justify-start"><Link to="/savings"><PiggyBank /> Move money to savings</Link></Button>
                 <Button asChild variant="outline" className="justify-start"><Link to="/import-export"><FileSpreadsheet /> Import Excel records</Link></Button>
-                <div className="mt-2 flex items-start gap-2 rounded-lg bg-slate-50 p-3 text-xs text-muted-foreground">
+                <div className="mt-2 flex items-start gap-2 rounded-lg bg-muted p-3 text-xs text-muted-foreground">
                   <BarChart3 className="mt-0.5 h-4 w-4 shrink-0" />
                   Charts, period filters and budget tracking arrive in Part 2.
                 </div>

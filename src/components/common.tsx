@@ -85,9 +85,9 @@ export function PeriodSelect({ value, onChange, className, extraYears = [] }: {
 export function StatCard({ label, value, hint, icon: Icon, tone = 'default' }: {
   label: string; value: string; hint?: string; icon?: React.ComponentType<{ className?: string }>; tone?: 'default' | 'green' | 'red' | 'blue'
 }) {
-  const toneCls = { default: 'bg-slate-100 text-slate-700', green: 'bg-green-100 text-green-700', red: 'bg-red-100 text-red-700', blue: 'bg-blue-100 text-blue-700' }[tone]
+  const toneCls = { default: 'bg-muted text-foreground/80', green: 'bg-green-100 text-green-700', red: 'bg-red-100 text-red-700', blue: 'bg-blue-100 text-blue-700' }[tone]
   return (
-    <div className="rounded-xl border bg-white p-4 shadow-sm">
+    <div className="rounded-xl border bg-card p-4 shadow-sm">
       <div className="flex items-start justify-between gap-2">
         <p className="text-sm text-muted-foreground">{label}</p>
         {Icon && <span className={cn('rounded-lg p-1.5', toneCls)}><Icon className="h-4 w-4" /></span>}

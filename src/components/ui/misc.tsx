@@ -10,7 +10,7 @@ const badgeVariants = cva('inline-flex items-center rounded-full px-2 py-0.5 tex
       red: 'bg-red-100 text-red-700',
       blue: 'bg-blue-100 text-blue-700',
       amber: 'bg-amber-100 text-amber-800',
-      gray: 'bg-slate-100 text-slate-700',
+      gray: 'bg-muted text-foreground/80',
     },
   },
   defaultVariants: { variant: 'gray' },
@@ -21,7 +21,7 @@ export function Badge({ className, variant, ...props }: React.HTMLAttributes<HTM
 }
 
 export function Skeleton({ className, ...props }: React.HTMLAttributes<HTMLDivElement>) {
-  return <div className={cn('animate-pulse rounded-md bg-slate-200/70', className)} {...props} />
+  return <div className={cn('animate-pulse rounded-md bg-muted', className)} {...props} />
 }
 
 export function Spinner({ className }: { className?: string }) {
@@ -52,7 +52,7 @@ export function Tabs<T extends string>({ value, onChange, options, className }: 
   value: T; onChange: (v: T) => void; options: { value: T; label: string }[]; className?: string
 }) {
   return (
-    <div className={cn('inline-flex rounded-lg bg-slate-100 p-1', className)} role="tablist">
+    <div className={cn('inline-flex rounded-lg bg-muted p-1', className)} role="tablist">
       {options.map((o) => (
         <button
           key={o.value}
@@ -62,7 +62,7 @@ export function Tabs<T extends string>({ value, onChange, options, className }: 
           onClick={() => onChange(o.value)}
           className={cn(
             'rounded-md px-3 py-1.5 text-sm font-medium transition-colors',
-            value === o.value ? 'bg-white text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
+            value === o.value ? 'bg-card text-foreground shadow-sm' : 'text-muted-foreground hover:text-foreground',
           )}
         >
           {o.label}

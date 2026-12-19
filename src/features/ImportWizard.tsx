@@ -168,9 +168,9 @@ export function ImportWizard({ onImported }: { onImported: () => void }) {
           {STEPS.map((s, i) => (
             <li key={s} className="flex items-center gap-1">
               <span className={cn('flex h-6 w-6 items-center justify-center rounded-full text-xs font-semibold',
-                i < step ? 'bg-primary text-white' : i === step ? 'bg-primary/15 text-primary ring-2 ring-primary' : 'bg-slate-100 text-slate-500')}>{i < step ? '✓' : i + 1}</span>
+                i < step ? 'bg-primary text-white' : i === step ? 'bg-primary/15 text-primary ring-2 ring-primary' : 'bg-muted text-muted-foreground')}>{i < step ? '✓' : i + 1}</span>
               <span className={cn('mr-2', i === step ? 'font-semibold' : 'text-muted-foreground')}>{s}</span>
-              {i < STEPS.length - 1 && <span className="mr-1 text-slate-300">›</span>}
+              {i < STEPS.length - 1 && <span className="mr-1 text-muted-foreground/40">›</span>}
             </li>
           ))}
         </ol>
@@ -185,7 +185,7 @@ export function ImportWizard({ onImported }: { onImported: () => void }) {
               onDragLeave={() => setDragging(false)}
               onDrop={(e) => { e.preventDefault(); setDragging(false); void addFiles(e.dataTransfer.files) }}
               className={cn('flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-10 text-center transition-colors',
-                dragging ? 'border-primary bg-green-50' : 'border-slate-300 bg-slate-50/60')}
+                dragging ? 'border-primary bg-green-50' : 'border-input bg-muted/50')}
             >
               <Upload className="h-8 w-8 text-primary" />
               <p className="font-medium">Drag and drop Excel files here</p>
@@ -320,7 +320,7 @@ export function ImportWizard({ onImported }: { onImported: () => void }) {
             </Table>
 
             {dateInfo && dateInfo.textDates > 0 && (
-              <div className="flex flex-col gap-2 rounded-lg border bg-slate-50 p-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-col gap-2 rounded-lg border bg-muted p-3 sm:flex-row sm:items-center sm:justify-between">
                 <p className="text-sm">
                   {dateInfo.ambiguous
                     ? <>Dates like <strong>01/12/2026</strong> could be 1 December or 12 January. Choose how your file writes dates:</>
@@ -533,7 +533,7 @@ function ReadyPreview({ rows, categories, dateFormat }: { rows: ImportRow[]; cat
           {rows.slice(0, 50).map((r) => (
             <TR key={r.rowNumber}>
               <TD>{formatDate(r.date, dateFormat)}</TD>
-              {keys.map((k) => <TD key={k} className={cn('tabular text-right', !r.items[k] && 'text-slate-300')}>{formatAmount(r.items[k] ?? 0)}</TD>)}
+              {keys.map((k) => <TD key={k} className={cn('tabular text-right', !r.items[k] && 'text-muted-foreground/40')}>{formatAmount(r.items[k] ?? 0)}</TD>)}
               <TD className="tabular text-right font-semibold">{formatAmount(r.sumCents)}</TD>
               <TD className="max-w-[200px] truncate text-muted-foreground">{r.remark}</TD>
             </TR>

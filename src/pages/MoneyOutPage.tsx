@@ -140,7 +140,7 @@ export default function MoneyOutPage() {
                 <THead className="sticky top-0 z-10">
                   <TR>
                     {view === 'records' && <TH className="w-12">No.</TH>}
-                    <TH className="sticky left-0 z-10 bg-slate-50">{firstColLabel}</TH>
+                    <TH className="sticky left-0 z-10 bg-muted">{firstColLabel}</TH>
                     {view !== 'records' && <TH className="text-right">Records</TH>}
                     {columns.map((c) => <TH key={c.id} className="text-right">{c.name}{!c.is_active && <span className="ml-1 normal-case text-muted-foreground">(inactive)</span>}</TH>)}
                     <TH className="text-right text-foreground">Total</TH>
@@ -152,13 +152,13 @@ export default function MoneyOutPage() {
                   {pageRows.map((r, i) => (
                     <TR key={'id' in r ? r.id : r.key} className="group">
                       {view === 'records' && <TD className="text-muted-foreground">{(page - 1) * pageSize + i + 1}</TD>}
-                      <TD className="sticky left-0 bg-white font-medium group-hover:bg-slate-50">
+                      <TD className="sticky left-0 bg-card font-medium group-hover:bg-muted">
                         {labelFor(r)}
                         {'import_batch_id' in r && r.import_batch_id && <Badge variant="blue" className="ml-2">Imported</Badge>}
                       </TD>
                       {view !== 'records' && <TD className="tabular text-right text-muted-foreground">{'count' in r ? r.count : ''}</TD>}
                       {columns.map((c) => (
-                        <TD key={c.id} className={cn('tabular text-right', !r.items[c.id] && 'text-slate-300')}>
+                        <TD key={c.id} className={cn('tabular text-right', !r.items[c.id] && 'text-muted-foreground/40')}>
                           {r.items[c.id] ? formatAmount(r.items[c.id]) : '0.00'}
                         </TD>
                       ))}
@@ -246,7 +246,7 @@ export function ExpenseDialog({ entry, onClose, onSaved }: { entry: ExpenseEntry
       <DialogContent wide>
         <DialogHeader>
           <DialogTitle>{entry ? 'Edit expense record' : 'Add expense record'}</DialogTitle>
-          <DialogDescription>Fill in any categories you spent on (USD). Empty boxes count as $0.00. Type <code className="rounded bg-slate-100 px-1">2+1.5</code> to add up several purchases.</DialogDescription>
+          <DialogDescription>Fill in any categories you spent on (USD). Empty boxes count as $0.00. Type <code className="rounded bg-muted px-1">2+1.5</code> to add up several purchases.</DialogDescription>
         </DialogHeader>
         <form onSubmit={(e) => { e.preventDefault(); void save(false) }} className="space-y-4" noValidate>
           {error && <Alert variant="error">{error}</Alert>}

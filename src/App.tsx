@@ -2,6 +2,7 @@ import { lazy, Suspense } from 'react'
 import { HashRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { Toaster } from 'sonner'
 import { AuthProvider, useAuth } from '@/contexts/AuthContext'
+import { useTheme } from '@/contexts/ThemeContext'
 import { CategoriesProvider } from '@/contexts/CategoriesContext'
 import { ConfirmProvider } from '@/components/common'
 import { AppLayout } from '@/components/layout/AppLayout'
@@ -49,6 +50,7 @@ function GuestOnly({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
+  const { resolved } = useTheme()
   if (!isSupabaseConfigured) return <ConfigNeededPage />
   return (
     <HashRouter>
@@ -72,7 +74,7 @@ export default function App() {
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />
           </Routes>
-          <Toaster position="top-right" richColors closeButton />
+          <Toaster position="top-right" richColors closeButton theme={resolved} />
         </ConfirmProvider>
       </AuthProvider>
     </HashRouter>

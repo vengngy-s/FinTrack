@@ -359,7 +359,7 @@ function RecurringDialog({ open, onClose, items, onChanged }: { open: boolean; o
           </Table>
         )}
         {showForm ? (
-          <div className="space-y-4 rounded-lg border bg-slate-50 p-4">
+          <div className="space-y-4 rounded-lg border bg-muted p-4">
             {error && <Alert variant="error">{error}</Alert>}
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Category" htmlFor="rec-cat">

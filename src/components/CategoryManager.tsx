@@ -80,7 +80,7 @@ export function CategoryManager({ kind }: { kind: CategoryKind }) {
       </form>
       <ul className="divide-y rounded-lg border">
         {list.map((c, i) => (
-          <li key={c.id} className={cn('flex items-center gap-2 px-3 py-2', !c.is_active && 'bg-slate-50')}>
+          <li key={c.id} className={cn('flex items-center gap-2 px-3 py-2', !c.is_active && 'bg-muted')}>
             <div className="flex flex-col">
               <button type="button" aria-label="Move up" disabled={busy || i === 0} onClick={() => void move(i, -1)} className="text-muted-foreground hover:text-foreground disabled:opacity-30"><ArrowUp className="h-3.5 w-3.5" /></button>
               <button type="button" aria-label="Move down" disabled={busy || i === list.length - 1} onClick={() => void move(i, 1)} className="text-muted-foreground hover:text-foreground disabled:opacity-30"><ArrowDown className="h-3.5 w-3.5" /></button>

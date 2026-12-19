@@ -4,7 +4,7 @@ import { configProblem } from '@/lib/supabase'
 export default function ConfigNeededPage() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
-      <div className="max-w-lg rounded-2xl border bg-white p-8 shadow-sm">
+      <div className="max-w-lg rounded-2xl border bg-card p-8 shadow-sm">
         <Logo />
         <h1 className="mt-6 text-xl font-bold">MyFinance needs configuration</h1>
         <p className="mt-2 text-sm text-muted-foreground">The Supabase connection details are missing or wrong.</p>

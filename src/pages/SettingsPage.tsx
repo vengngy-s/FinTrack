@@ -8,6 +8,9 @@ import { Alert, Spinner, Tabs } from '@/components/ui/misc'
 import { PageHeader } from '@/components/common'
 import { CategoryManager } from '@/components/CategoryManager'
 import { MoneyInput } from '@/components/MoneyInput'
+import { ThemeToggle } from '@/components/ThemeToggle'
+import { InstallAppButton, InstallSteps } from '@/components/InstallApp'
+import { useInstallPrompt } from '@/hooks/useInstallPrompt'
 import { useAuth } from '@/contexts/AuthContext'
 import * as api from '@/lib/api'
 import { formatDate, isValidISO, type DateFormat } from '@/lib/dates'
@@ -25,6 +28,7 @@ export default function SettingsPage() {
         <ProfileCard />
         <PasswordCard />
         <PreferencesCard />
+        <AppearanceCard />
         <Card>
           <CardHeader>
             <CardTitle>Categories</CardTitle>
@@ -160,6 +164,27 @@ function PreferencesCard() {
           </label>
           <Button type="submit" disabled={busy}>{busy && <Spinner />} Save preferences</Button>
         </form>
+      </CardContent>
+    </Card>
+  )
+}
+
+function AppearanceCard() {
+  const { installed } = useInstallPrompt()
+  return (
+    <Card>
+      <CardHeader><CardTitle>Appearance & app</CardTitle><CardDescription>Theme is saved on this device. System follows your phone or computer setting.</CardDescription></CardHeader>
+      <CardContent className="space-y-5">
+        <ThemeToggle showLabels className="flex w-full max-w-sm" />
+        <div className="space-y-3 border-t pt-4">
+          <p className="text-sm font-medium">Install on your phone</p>
+          {installed ? <p className="text-sm text-muted-foreground">MyFinance is installed and running as an app on this device.</p> : (
+            <>
+              <InstallAppButton variant="default" />
+              <InstallSteps />
+            </>
+          )}
+        </div>
       </CardContent>
     </Card>
   )

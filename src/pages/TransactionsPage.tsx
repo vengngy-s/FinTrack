@@ -104,7 +104,7 @@ export default function TransactionsPage() {
             {KINDS.map((k) => (
               <button key={k.value} type="button" aria-pressed={kinds.includes(k.value)} onClick={() => toggleKind(k.value)}
                 className={cn('rounded-full border px-3 py-1 text-sm font-medium transition-colors',
-                  kinds.includes(k.value) ? 'border-primary bg-secondary text-secondary-foreground' : 'border-input bg-white text-muted-foreground hover:bg-slate-50')}>
+                  kinds.includes(k.value) ? 'border-primary bg-secondary text-secondary-foreground' : 'border-input bg-card text-muted-foreground hover:bg-muted')}>
                 {k.label}
               </button>
             ))}

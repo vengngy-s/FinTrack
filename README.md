@@ -9,6 +9,14 @@ A multi-user web app for tracking income, expenses and savings in **USD**, with 
 > **This is Part 1.** It includes: login and registration, Money In (with recurring salary), Money Out, Savings, Transactions, Excel import, Settings, and basic dashboard totals.
 > **Part 2** will add: dashboard charts and period filters, Budget Management, Financial Analytics (descriptive statistics), Excel export, and default budgets.
 
+### Light / dark theme and phone app
+- **Theme:** switch between **Light**, **Dark** and **System** at the bottom of the sidebar (or in **Settings → Appearance & app**). *System* follows your phone or computer setting. The choice is saved on each device.
+- **Install on your phone:** MyFinance is an installable web app (PWA). Nothing goes through the App Store or Google Play.
+  - **iPhone (Safari):** tap **Share** → **Add to Home Screen** → **Add**.
+  - **Android (Chrome):** tap **⋮** → **Install app**. Or tap **Install app** in the sidebar.
+  - **Computer (Chrome/Edge):** click the install icon in the address bar.
+  The installed app opens full-screen and updates itself after each deploy. Only the app’s own files are cached on the device. Your financial data always comes live from Supabase.
+
 ---
 
 ## Contents

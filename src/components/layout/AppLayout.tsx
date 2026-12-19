@@ -7,6 +7,8 @@ import {
 import { useAuth } from '@/contexts/AuthContext'
 import { cn } from '@/lib/utils'
 import { Logo } from './Logo'
+import { ThemeToggle } from '@/components/ThemeToggle'
+import { InstallAppButton } from '@/components/InstallApp'
 
 export const NAV = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -42,7 +44,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             onClick={onNavigate}
             className={({ isActive }) => cn(
               'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
-              isActive ? 'bg-primary text-primary-foreground shadow-sm' : 'text-slate-600 hover:bg-secondary hover:text-secondary-foreground',
+              isActive ? 'bg-primary text-primary-foreground shadow-sm' : 'text-muted-foreground hover:bg-secondary hover:text-secondary-foreground',
             )}
           >
             <Icon className="h-[18px] w-[18px]" />
@@ -50,7 +52,9 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           </NavLink>
         ))}
       </nav>
-      <div className="border-t p-3">
+      <div className="space-y-2 border-t p-3">
+        <ThemeToggle className="flex w-full" />
+        <InstallAppButton variant="ghost" className="w-full justify-start gap-3 px-3 text-muted-foreground" />
         <div className="flex items-center gap-3 rounded-lg px-2 py-2">
           {profile?.avatar_url ? (
             <img src={profile.avatar_url} alt="" className="h-9 w-9 rounded-full object-cover" />
@@ -65,7 +69,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         <button
           type="button"
           onClick={() => void signOut()}
-          className="mt-1 flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-slate-600 hover:bg-red-50 hover:text-red-700"
+          className="flex w-full items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-muted-foreground hover:bg-red-50 hover:text-red-700"
         >
           <LogOut className="h-[18px] w-[18px]" /> Log out
         </button>
@@ -92,14 +96,14 @@ export function AppLayout() {
   return (
     <div className="min-h-screen">
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r bg-white lg:block">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 border-r bg-card lg:block">
         <SidebarContent />
       </aside>
 
       {/* Mobile top bar */}
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b bg-white/95 px-4 backdrop-blur lg:hidden">
+      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b bg-card/95 px-4 backdrop-blur lg:hidden">
         <Logo />
-        <button type="button" aria-label="Open menu" onClick={() => setOpen(true)} className="rounded-md p-2 hover:bg-slate-100">
+        <button type="button" aria-label="Open menu" onClick={() => setOpen(true)} className="rounded-md p-2 hover:bg-muted">
           <Menu className="h-5 w-5" />
         </button>
       </header>
@@ -108,8 +112,8 @@ export function AppLayout() {
       {open && (
         <div className="fixed inset-0 z-50 lg:hidden" role="dialog" aria-modal="true">
           <div className="absolute inset-0 bg-black/40" onClick={() => setOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 w-72 max-w-[85vw] bg-white shadow-xl">
-            <button type="button" aria-label="Close menu" onClick={() => setOpen(false)} className="absolute right-3 top-4 rounded-md p-1.5 hover:bg-slate-100">
+          <aside className="absolute inset-y-0 left-0 w-72 max-w-[85vw] overflow-y-auto bg-card shadow-xl">
+            <button type="button" aria-label="Close menu" onClick={() => setOpen(false)} className="absolute right-3 top-4 rounded-md p-1.5 hover:bg-muted">
               <X className="h-5 w-5" />
             </button>
             <SidebarContent onNavigate={() => setOpen(false)} />
