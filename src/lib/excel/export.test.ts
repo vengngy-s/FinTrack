@@ -16,8 +16,11 @@ describe('Excel export', () => {
   it('writes the wide layout with real dates, USD numbers and a Total row', () => {
     const wb = newWorkbook()
     addSheet(wb, expenseSheet(entries, cats, 'DD/MM/YYYY'), 'Expenses')
-    const ws = XLSX.read(workbookToArray(wb), { type: 'array', cellNF: true }).Sheets.Expenses
-    const aoa = XLSX.utils.sheet_to_json<unknown[]>(ws, { header: 1, raw: true })
+    const buf = workbookToArray(wb)
+    // Values: read plainly (dates as serial numbers, like the importer does).
+    const aoa = XLSX.utils.sheet_to_json<unknown[]>(XLSX.read(buf, { type: 'array' }).Sheets.Expenses, { header: 1, raw: true })
+    // Formats: read with number formats kept.
+    const ws = XLSX.read(buf, { type: 'array', cellNF: true }).Sheets.Expenses
     expect(aoa[0]).toEqual(['No.', 'Date', 'Shopping', 'Breakfast', 'Petrol', 'Total', 'Remark']) // inactive, unused Medicine left out
     expect(aoa[1]).toEqual([1, 46357, 15, 2, 5, 22, 'groceries'])
     expect(aoa[4]).toEqual(['Total', undefined, 15, 4.5, 24.99, 44.49])
