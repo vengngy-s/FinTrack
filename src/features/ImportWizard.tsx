@@ -153,6 +153,12 @@ export function ImportWizard({ onImported }: { onImported: () => void }) {
   }
 
   function restart() {
+    // Move straight on to the next worksheet (or file) that hasn't been imported yet.
+    const order = [...files.filter((f) => f.id === fileId), ...files.filter((f) => f.id !== fileId)]
+    for (const f of order) {
+      const next = f.sheets?.find((s) => !f.imported.includes(s.name))
+      if (next) { setFileId(f.id); setSheetName(next.name); break }
+    }
     setStep(0); setRows([]); setMapping([]); setResult(null); setError(null)
     setOpts({ duplicates: 'skip', mismatches: 'exclude' })
   }
@@ -386,7 +392,7 @@ export function ImportWizard({ onImported }: { onImported: () => void }) {
             <p className="max-w-md text-sm text-muted-foreground">They now appear in Money Out and Transactions, marked “Imported”. You can undo this from Import history below.</p>
             <div className="flex flex-wrap justify-center gap-2">
               <Button asChild variant="outline"><Link to="/money-out">View in Money Out</Link></Button>
-              <Button onClick={restart}>Import another file or sheet</Button>
+              <Button onClick={restart}>Import next sheet or file</Button>
             </div>
           </div>
         )}
