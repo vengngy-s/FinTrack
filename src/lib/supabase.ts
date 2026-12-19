@@ -2,7 +2,9 @@ import { createClient, type SupabaseClient } from '@supabase/supabase-js'
 
 // Values come from .env.local (locally) or the GitHub Actions secrets (online).
 // Trim them, because a pasted secret often carries a stray space or line break.
-const url = ((import.meta.env.VITE_SUPABASE_URL as string | undefined) ?? '').trim().replace(/\/+$/, '')
+const rawUrl = ((import.meta.env.VITE_SUPABASE_URL as string | undefined) ?? '').trim().replace(/\/+$/, '')
+// Accept just the project ID ("abcdxyz…") as well as the full https://abcdxyz….supabase.co URL.
+const url = /^[a-z0-9]{15,40}$/.test(rawUrl) ? `https://${rawUrl}.supabase.co` : rawUrl
 const anonKey = ((import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined) ?? '').trim()
 
 /** Explains what is wrong with the connection settings, or null when they look right. Never reveals the key. */
