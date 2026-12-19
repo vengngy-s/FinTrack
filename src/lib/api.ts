@@ -3,6 +3,7 @@
 // the signed-in user's own rows, so no user_id filter is needed for safety
 // (user_id is filled in by the database default auth.uid()).
 import { supabase } from './supabase'
+import type { BudgetItem, FinanceData } from './analytics'
 import { fromCents, toCents } from './money'
 import type {
   Category, CategoryKind, DateRange, ExpenseEntry, ImportHistoryRow, IncomeTx,
@@ -302,6 +303,77 @@ export async function listImportHistory(): Promise<ImportHistoryRow[]> {
 
 export async function undoImport(batchId: string): Promise<number> {
   return check(await supabase.rpc('undo_import', { p_batch_id: batchId })) as number
+}
+
+// ----------------------------------------------------------------- analytics
+
+/** Every income, expense and savings amount (lean columns) for the calculations. */
+export async function loadFinanceData(openingBalance: number | null | undefined): Promise<FinanceData> {
+  const [inc, exp, sav] = await Promise.all([
+    fetchAll<{ transaction_date: string; category_id: string; amount: number }>(() =>
+      supabase.from('income_transactions').select('transaction_date, category_id, amount').order('id')),
+    fetchAll<{ transaction_date: string; category_id: string; entry_id: string; amount: number }>(() =>
+      supabase.from('expense_transactions').select('transaction_date, category_id, entry_id, amount').order('id')),
+    fetchAll<{ transaction_date: string; transaction_type: SavingsType; amount: number }>(() =>
+      supabase.from('savings_transactions').select('transaction_date, transaction_type, amount').order('id')),
+  ])
+  return {
+    income: inc.map((r) => ({ date: r.transaction_date, categoryId: r.category_id, cents: toCents(r.amount) })),
+    expenses: exp.map((r) => ({ date: r.transaction_date, categoryId: r.category_id, entryId: r.entry_id, cents: toCents(r.amount) })),
+    savings: sav.map((r) => ({ date: r.transaction_date, type: r.transaction_type, cents: toCents(r.amount) })),
+    openingCents: toCents(openingBalance ?? 0),
+  }
+}
+
+// ------------------------------------------------------------------- budgets
+type BudgetDb = { id: string; year: number; month: number; category_id: string | null; budget_amount: number }
+
+export async function listBudgets(year?: number, month?: number): Promise<(BudgetItem & { id: string })[]> {
+  const rows = await fetchAll<BudgetDb>(() => {
+    let q = supabase.from('monthly_budgets').select('id, year, month, category_id, budget_amount')
+    if (year !== undefined) q = q.eq('year', year)
+    if (month !== undefined) q = q.eq('month', month)
+    return q.order('year').order('month')
+  })
+  return rows.map((r) => ({ id: r.id, year: r.year, month: r.month, categoryId: r.category_id, cents: toCents(r.budget_amount) }))
+}
+
+/**
+ * Make one month's budgets match `wanted` (categoryId null = overall limit; cents null = remove).
+ * Only rows that change are written.
+ */
+export async function saveMonthBudgets(year: number, month: number, wanted: { categoryId: string | null; cents: number | null }[]) {
+  const existing = await listBudgets(year, month)
+  for (const w of wanted) {
+    const row = existing.find((e) => e.categoryId === w.categoryId)
+    if (w.cents === null) {
+      if (row) check(await supabase.from('monthly_budgets').delete().eq('id', row.id))
+    } else if (row) {
+      if (row.cents !== w.cents) check(await supabase.from('monthly_budgets').update({ budget_amount: fromCents(w.cents) }).eq('id', row.id))
+    } else {
+      check(await supabase.from('monthly_budgets').insert({ year, month, category_id: w.categoryId, budget_amount: fromCents(w.cents) }))
+    }
+  }
+}
+
+export async function listDefaultBudgets(): Promise<{ id: string; categoryId: string | null; cents: number }[]> {
+  const res = await supabase.from('default_budgets').select('id, category_id, budget_amount')
+  return (check(res) as { id: string; category_id: string | null; budget_amount: number }[])
+    .map((r) => ({ id: r.id, categoryId: r.category_id, cents: toCents(r.budget_amount) }))
+}
+
+export async function saveDefaultBudgets(wanted: { categoryId: string | null; cents: number | null }[]) {
+  const existing = await listDefaultBudgets()
+  for (const w of wanted) {
+    const row = existing.find((e) => e.categoryId === w.categoryId)
+    if (w.cents === null) {
+      if (row) check(await supabase.from('default_budgets').delete().eq('id', row.id))
+    } else if (row) {
+      if (row.cents !== w.cents) check(await supabase.from('default_budgets').update({ budget_amount: fromCents(w.cents) }).eq('id', row.id))
+    } else {
+      check(await supabase.from('default_budgets').insert({ category_id: w.categoryId, budget_amount: fromCents(w.cents) }))
+    }
+  }
 }
 
 export async function deleteMyAccount() {

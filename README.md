@@ -6,8 +6,7 @@ A multi-user web app for tracking income, expenses and savings in **USD**, with 
 - **Backend:** **Supabase** (PostgreSQL + Auth), free plan
 - **Security:** every table uses Row Level Security, so each user can only ever see and change their own records
 
-> **This is Part 1.** It includes: login and registration, Money In (with recurring salary), Money Out, Savings, Transactions, Excel import, Settings, and basic dashboard totals.
-> **Part 2** will add: dashboard charts and period filters, Budget Management, Financial Analytics (descriptive statistics), Excel export, and default budgets.
+**Features:** login and registration · Money In (with recurring salary) · Money Out in your Excel layout · Savings · Transactions · Dashboard with period filters and 6 charts · Budget Management with alerts · Financial Analytics (descriptive statistics, category analysis, period comparison, insights) · Excel import and export · light/dark theme · installable phone app.
 
 ### Light / dark theme and phone app
 - **Theme:** switch between **Light**, **Dark** and **System** at the bottom of the sidebar (or in **Settings → Appearance & app**). *System* follows your phone or computer setting. The choice is saved on each device.
@@ -61,7 +60,7 @@ Yellow warnings are normal. If npm can’t download `xlsx` from `cdn.sheetjs.com
 npm test
 ```
 
-You should see **`Tests  30 passed (30)`**.
+You should see **`Tests  48 passed (48)`**.
 
 ---
 
@@ -180,6 +179,9 @@ Open **Excel Import / Export** in the sidebar.
 
 Every import appears in **Import history**, where **Undo** removes exactly the records from that import. Importing the same file twice is safe: with *Skip duplicates*, the second import adds nothing.
 
+### Export
+On the same page, **Export to Excel** downloads a full report (Summary, Analytics, Expenses, Income, Savings, Budgets), all expenses, one month or year of expenses, income, savings, budgets, or an analytics summary for any period. Money is exported as USD numbers and dates as real Excel dates. Exported expense files can be imported again.
+
 ---
 
 ## 6. Check that users are isolated
@@ -202,7 +204,7 @@ The security rules were tested automatically with two users (41 checks: each use
 | Supabase egress | 5 GB per month | Fine for personal use. |
 | Supabase projects | 2 active projects | Pause an old one if you need room. |
 | **Supabase pausing** | **Paused after 1 week with low activity** | Data is kept. Click **Restore** in the dashboard. Using the app at least weekly prevents it. |
-| Supabase backups | No automatic backups on Free | Export your data regularly (Excel export comes in Part 2). |
+| Supabase backups | No automatic backups on Free | Use **Settings → Export personal data** now and then. It downloads everything as one Excel file. |
 | Supabase emails | A few auth emails per hour | Use free SMTP (Resend/Brevo) if you invite other users. |
 | GitHub Pages | Public repo, 1 GB site, about 100 GB bandwidth per month | The app is about 1 MB. |
 | GitHub Actions | Free for public repositories | Each deploy takes about 1–2 minutes. |
@@ -224,6 +226,21 @@ All amounts are **USD**, shown as `$1,250.00`. Internally, money is handled in w
 | Savings Rate | Contributions ÷ income × 100, or **N/A** when income is $0 |
 
 Savings contributions and withdrawals are **transfers**. They are never counted as income or expenses.
+
+| Dashboard card | Rule |
+|---|---|
+| Total Income / Total Expenses / Savings Rate | For the selected period |
+| Total Savings / Available Balance | The balance at the end of the period (or today, if the period hasn’t ended) |
+| Remaining Monthly Budget | Budget − spending for the current month. The overall limit is used if set, otherwise the sum of category budgets. |
+
+**Budget alerts:** below 70% normal · 70–89% approaching · 90–99% almost reached · 100%+ exceeded. A budget never blocks you from recording expenses.
+
+**Statistics (Financial Analytics):**
+- Every row states its **observation unit**: one transaction (a category amount), one record, one day’s total, one month’s total, one year’s total, or one income record.
+- Days and months **without records are not counted as $0**.
+- Quartiles use linear interpolation, the same as Excel `QUARTILE.INC`. Variance and standard deviation are **sample** statistics (n − 1), shown as N/A for a single observation.
+- Percentage change is **N/A** when the earlier period is $0.
+- Insights are generated only from your own data. The previous period has the same length and comes immediately before the selected one.
 
 - **Opening balance** (Settings): cash you had before your first record. It’s included in Available Balance.
 - **Savings overdraft:** by default, a withdrawal can’t make your savings balance negative on any date. You can allow it in Settings.
@@ -262,7 +279,7 @@ myfinance/
 | `expense_entries` | One row of the Excel-style table (date and remark) |
 | `expense_transactions` | One category amount inside a row (normalized storage) |
 | `savings_transactions` | Contributions and withdrawals |
-| `monthly_budgets`, `default_budgets` | Used in Part 2 |
+| `monthly_budgets`, `default_budgets` | Budgets per month (overall + per category), and default amounts |
 | `import_history` | One row per Excel import (enables Undo) |
 
 Categories used by past records can’t be deleted, only deactivated, so your history always stays correct.

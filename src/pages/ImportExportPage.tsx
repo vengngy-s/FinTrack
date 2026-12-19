@@ -1,12 +1,13 @@
 import * as React from 'react'
 import { toast } from 'sonner'
-import { Download, History, Undo2 } from 'lucide-react'
+import { History, Undo2 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Alert } from '@/components/ui/misc'
 import { TBody, TD, TH, THead, TR, Table } from '@/components/ui/table'
 import { EmptyState, LoadingRows, PageHeader, useConfirm } from '@/components/common'
 import { ImportWizard } from '@/features/ImportWizard'
+import { ExportPanel } from '@/features/ExportPanel'
 import { useAuth } from '@/contexts/AuthContext'
 import * as api from '@/lib/api'
 import { formatDate } from '@/lib/dates'
@@ -76,13 +77,7 @@ export default function ImportExportPage() {
           </CardContent>
         </Card>
 
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2"><Download className="h-4 w-4" /> Export to Excel</CardTitle>
-            <CardDescription>Download expenses in your wide-column layout, plus income, savings, budgets and a Summary sheet.</CardDescription>
-          </CardHeader>
-          <CardContent><Alert variant="info">Excel export arrives in Part 2.</Alert></CardContent>
-        </Card>
+        <ExportPanel />
       </div>
     </>
   )

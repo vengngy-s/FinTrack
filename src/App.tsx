@@ -12,17 +12,23 @@ import LoginPage from '@/pages/auth/LoginPage'
 import RegisterPage from '@/pages/auth/RegisterPage'
 import ForgotPasswordPage from '@/pages/auth/ForgotPasswordPage'
 import ResetPasswordPage from '@/pages/auth/ResetPasswordPage'
-import DashboardPage from '@/pages/DashboardPage'
 import MoneyInPage from '@/pages/MoneyInPage'
 import MoneyOutPage from '@/pages/MoneyOutPage'
 import SavingsPage from '@/pages/SavingsPage'
 import TransactionsPage from '@/pages/TransactionsPage'
 import SettingsPage from '@/pages/SettingsPage'
-import ComingSoonPage from '@/pages/ComingSoonPage'
+import BudgetPage from '@/pages/BudgetPage'
 import ConfigNeededPage from '@/pages/ConfigNeededPage'
 
 // The Excel library is large, so it only loads when the Import / Export page is opened.
 const ImportExportPage = lazy(() => import('@/pages/ImportExportPage'))
+// Charts library loads only on pages with charts.
+const DashboardPage = lazy(() => import('@/pages/DashboardPage'))
+const AnalyticsPage = lazy(() => import('@/pages/AnalyticsPage'))
+
+function Lazy({ children }: { children: React.ReactNode }) {
+  return <Suspense fallback={<div className="flex justify-center py-12"><Spinner /></div>}>{children}</Suspense>
+}
 
 function FullScreenLoader() {
   return (
@@ -62,14 +68,14 @@ export default function App() {
             <Route path="/forgot-password" element={<GuestOnly><ForgotPasswordPage /></GuestOnly>} />
             <Route path="/reset-password" element={<ResetPasswordPage />} />
             <Route element={<RequireAuth><AppLayout /></RequireAuth>}>
-              <Route index element={<DashboardPage />} />
+              <Route index element={<Lazy><DashboardPage /></Lazy>} />
               <Route path="money-in" element={<MoneyInPage />} />
               <Route path="money-out" element={<MoneyOutPage />} />
               <Route path="savings" element={<SavingsPage />} />
               <Route path="transactions" element={<TransactionsPage />} />
-              <Route path="budget" element={<ComingSoonPage title="Budget Management" />} />
-              <Route path="analytics" element={<ComingSoonPage title="Financial Analytics" />} />
-              <Route path="import-export" element={<Suspense fallback={<div className="flex justify-center py-12"><Spinner /></div>}><ImportExportPage /></Suspense>} />
+              <Route path="budget" element={<BudgetPage />} />
+              <Route path="analytics" element={<Lazy><AnalyticsPage /></Lazy>} />
+              <Route path="import-export" element={<Lazy><ImportExportPage /></Lazy>} />
               <Route path="settings" element={<SettingsPage />} />
             </Route>
             <Route path="*" element={<Navigate to="/" replace />} />

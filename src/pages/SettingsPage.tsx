@@ -1,4 +1,6 @@
 import * as React from 'react'
+import { Link } from 'react-router-dom'
+import { useCategories } from '@/contexts/CategoriesContext'
 import { toast } from 'sonner'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
@@ -39,6 +41,7 @@ export default function SettingsPage() {
             <CategoryManager key={catKind} kind={catKind} />
           </CardContent>
         </Card>
+        <DataCard />
         <DangerCard />
       </div>
     </>
@@ -185,6 +188,29 @@ function AppearanceCard() {
             </>
           )}
         </div>
+      </CardContent>
+    </Card>
+  )
+}
+
+function DataCard() {
+  const { profile, dateFormat } = useAuth()
+  const { expense, income } = useCategories()
+  const [busy, setBusy] = React.useState(false)
+  async function exportAll() {
+    setBusy(true)
+    try {
+      const { runExport } = await import('@/features/exporters')
+      const file = await runExport('full', { profile, expenseCats: expense, incomeCats: income, dateFormat })
+      toast.success(`Downloaded ${file}`)
+    } catch (e) { toast.error(errorMessage(e)) } finally { setBusy(false) }
+  }
+  return (
+    <Card>
+      <CardHeader><CardTitle>Your data</CardTitle><CardDescription>Download everything as one Excel file (Summary, Analytics, Expenses, Income, Savings, Budgets). The Supabase free plan has no automatic backups, so do this now and then.</CardDescription></CardHeader>
+      <CardContent className="flex flex-wrap gap-2">
+        <Button onClick={() => void exportAll()} disabled={busy}>{busy && <Spinner />} Export personal data</Button>
+        <Button asChild variant="outline"><Link to="/budget#tab=defaults">Set default budgets</Link></Button>
       </CardContent>
     </Card>
   )
