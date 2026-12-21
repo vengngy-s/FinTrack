@@ -13,6 +13,7 @@ import { MoneyInput } from '@/components/MoneyInput'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { InstallAppButton, InstallSteps } from '@/components/InstallApp'
 import { useInstallPrompt } from '@/hooks/useInstallPrompt'
+import { RemindersCard } from '@/features/RemindersCard'
 import { useAuth } from '@/contexts/AuthContext'
 import * as api from '@/lib/api'
 import { formatDate, isValidISO, type DateFormat } from '@/lib/dates'
@@ -31,6 +32,7 @@ export default function SettingsPage() {
         <PasswordCard />
         <PreferencesCard />
         <AppearanceCard />
+        <RemindersCard />
         <Card>
           <CardHeader>
             <CardTitle>Categories</CardTitle>

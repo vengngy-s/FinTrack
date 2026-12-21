@@ -16,6 +16,9 @@ A multi-user web app for tracking income, expenses and savings in **USD**, with 
   - **Computer (Chrome/Edge):** click the install icon in the address bar.
   The installed app opens full-screen and updates itself after each deploy. Only the app’s own files are cached on the device. Your financial data always comes live from Supabase.
 
+### Daily expense reminders
+Each user picks morning / afternoon / evening times in **Settings → Daily reminders** (defaults 8:00 · 12:30 · 20:00) and turns them on per device. A reminder is skipped when an expense was already recorded since the previous one. One-time setup is in [step 11](#11-set-up-daily-reminders-once).
+
 ---
 
 ## Contents
@@ -29,6 +32,7 @@ A multi-user web app for tracking income, expenses and savings in **USD**, with 
 8. [How the numbers are calculated](#8-how-the-numbers-are-calculated)
 9. [Project structure](#9-project-structure)
 10. [Troubleshooting](#10-troubleshooting)
+11. [Set up daily reminders (once)](#11-set-up-daily-reminders-once)
 
 ---
 
@@ -305,3 +309,28 @@ Categories used by past records can’t be deleted, only deactivated, so your hi
 | The site shows 404 | Check **Settings → Pages → Source = GitHub Actions**, and that the latest workflow run is green. |
 | Error when running the SQL | Make sure you pasted the whole file, into a **new, empty** project. |
 | Everything stopped working after a quiet week | The Supabase project was paused. Click **Restore project** in the Supabase dashboard. |
+
+---
+
+## 11. Set up daily reminders (once)
+
+Reminders are real push notifications, sent by a small Supabase **Edge Function** that the database scheduler runs every 5 minutes. Everything is on the free plan. The keys for signing notifications are created automatically and stored only inside Supabase.
+
+**1. Create the tables.** In Supabase → **SQL Editor** → **New query**, paste all of `supabase/migrations/002_reminders.sql` and click **Run**.
+
+**2. Create the function.**
+1. Open **Edge Functions** → **Deploy a new function** → **Via Editor**.
+2. Name it exactly `send-reminders`.
+3. Replace the example code with all of `supabase/functions/send-reminders/index.ts`, then click **Deploy function**.
+4. Open the function's **Details** (or Settings) and turn **off** “Enforce JWT verification” (it may be called “Verify JWT”). Save.
+   This is safe: the scheduler needs to call it without a login. A call only sends reminders that are already due, each one only once. Test notifications still check the user's login.
+
+**3. Start the schedule.** In **SQL Editor**, run `supabase/migrations/003_schedule_reminders.sql`.
+
+**4. Turn reminders on.** In the app, open **Settings → Daily reminders** → **Turn on reminders**, allow notifications, then tap **Send test**.
+- **iPhone / iPad:** first add MyFinance to the Home Screen and open it from there (iOS 16.4 or later).
+- **Android / computer:** Chrome or Edge.
+
+**Checking it:** **Integrations → Cron** shows the `myfinance-reminders` job and its runs, and **Edge Functions → send-reminders → Logs** shows each run, e.g. `{"due":1,"sent":1}`.
+
+**To stop all reminders:** run `select cron.unschedule('myfinance-reminders');` in SQL Editor.

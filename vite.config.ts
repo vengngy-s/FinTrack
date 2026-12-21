@@ -14,7 +14,7 @@ export default defineConfig({
     // always loaded live from Supabase and never stored by the service worker.
     VitePWA({
       registerType: 'autoUpdate',
-      includeAssets: ['favicon.svg', 'apple-touch-icon.png'],
+      includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'push-sw.js'],
       manifest: {
         name: 'MyFinance – Personal Finance',
         short_name: 'MyFinance',
@@ -31,6 +31,8 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png}'],
+        // Reminder notifications (push) are handled here.
+        importScripts: ['push-sw.js'],
         navigateFallback: 'index.html',
         // No runtime caching is configured, so Supabase (login and data) responses are never cached.
         cleanupOutdatedCaches: true,
@@ -53,6 +55,11 @@ export default defineConfig({
   },
   test: {
     environment: 'node',
-    include: ['src/**/*.test.ts'],
+    include: ['src/**/*.test.ts', 'supabase/**/*.test.ts'],
+    // The Edge Function imports packages the Deno way ("npm:…"); map them for Node tests.
+    alias: {
+      'npm:web-push@3.6.7': 'web-push',
+      'npm:@supabase/supabase-js@2.49.1': '@supabase/supabase-js',
+    },
   },
 })

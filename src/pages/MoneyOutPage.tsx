@@ -1,4 +1,5 @@
 import * as React from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { toast } from 'sonner'
 import { ArrowUpCircle, CalendarDays, Pencil, Plus, Search, Tags, Trash2, TrendingUp } from 'lucide-react'
 import { Button } from '@/components/ui/button'
@@ -36,6 +37,11 @@ export default function MoneyOutPage() {
   const [pageSize, setPageSize] = React.useState(20)
   const [editing, setEditing] = React.useState<ExpenseEntry | 'new' | null>(null)
   const [catsOpen, setCatsOpen] = React.useState(false)
+  // Opened from a reminder notification: go straight to "Add expense".
+  const [params, setParams] = useSearchParams()
+  React.useEffect(() => {
+    if (params.get('new') === '1') { setEditing('new'); params.delete('new'); setParams(params, { replace: true }) }
+  }, [params, setParams])
 
   const range = periodRange(period)
   const load = React.useCallback(async () => {
