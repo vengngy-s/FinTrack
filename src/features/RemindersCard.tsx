@@ -79,6 +79,14 @@ export function RemindersCard() {
           )}
           {device === 'unsupported' && <Alert variant="warning">This browser can’t show notifications. Use Chrome or Edge, or the installed app.</Alert>}
           {device === 'blocked' && <Alert variant="warning">Notifications are blocked for this site. Allow them in your browser or phone settings (Site settings → Notifications), then reload this page.</Alert>}
+          {device === 'disconnected' && (
+            <div className="space-y-3">
+              <Alert variant="warning">Reminders stopped reaching this device: its notification registration expired (this can happen after reinstalling the app or clearing browser data). Tap Reconnect to fix it.</Alert>
+              <Button disabled={!!busy} onClick={() => void run('re', () => rem.reconnectThisDevice(user!.id), 'Device reconnected. Try “Send test”.')}>
+                {busy === 're' ? <Spinner /> : <Bell />} Reconnect this device
+              </Button>
+            </div>
+          )}
           {device === 'off' && (
             <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
               <span className="text-sm text-muted-foreground">Reminders are off on this device.</span>

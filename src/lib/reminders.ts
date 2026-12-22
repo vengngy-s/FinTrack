@@ -32,7 +32,7 @@ export async function saveReminderSettings(userId: string, s: Partial<ReminderSe
   if (error) throw error
 }
 
-export type DeviceState = 'unsupported' | 'ios-install-first' | 'blocked' | 'off' | 'on'
+export type DeviceState = 'unsupported' | 'ios-install-first' | 'blocked' | 'off' | 'on' | 'disconnected'
 
 export function pushSupported(): boolean {
   return 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
@@ -44,7 +44,18 @@ export async function deviceState(): Promise<DeviceState> {
   if (Notification.permission === 'denied') return 'blocked'
   const reg = await navigator.serviceWorker.getRegistration()
   const sub = await reg?.pushManager.getSubscription()
-  return sub ? 'on' : 'off'
+  if (!sub) return 'off'
+  // The browser still has a registration, but the server removed it (expired or rejected by the push service).
+  const { data } = await supabase.from('push_subscriptions').select('id').eq('endpoint', sub.endpoint).maybeSingle()
+  return data ? 'on' : 'disconnected'
+}
+
+/** Throw away this browser's old registration and make a fresh one. */
+export async function reconnectThisDevice(userId: string): Promise<void> {
+  const reg = await navigator.serviceWorker.getRegistration()
+  const sub = await reg?.pushManager.getSubscription()
+  if (sub) await sub.unsubscribe()
+  await enableOnThisDevice(userId)
 }
 
 function keyToBytes(base64url: string): Uint8Array {
