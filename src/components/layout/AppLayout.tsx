@@ -9,6 +9,7 @@ import { cn } from '@/lib/utils'
 import { Logo } from './Logo'
 import { ThemeToggle } from '@/components/ThemeToggle'
 import { InstallAppButton } from '@/components/InstallApp'
+import { ReminderPrompt } from '@/components/ReminderPrompt'
 
 export const NAV = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
@@ -123,6 +124,7 @@ export function AppLayout() {
 
       <main className="lg:pl-64">
         <div className="mx-auto max-w-[1400px] px-4 py-6 sm:px-6 lg:px-8">
+          <ReminderPrompt />
           <Outlet />
         </div>
       </main>

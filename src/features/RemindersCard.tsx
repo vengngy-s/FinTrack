@@ -33,13 +33,14 @@ export function RemindersCard() {
 
   const load = React.useCallback(async () => {
     try {
+      if (user) await rem.keepDeviceRegistered(user.id)
       const [s, d, list] = await Promise.all([rem.getReminderSettings(), rem.deviceState(), rem.listDevices()])
       const norm = { ...s, morning_time: hhmm(s.morning_time), afternoon_time: hhmm(s.afternoon_time), evening_time: hhmm(s.evening_time) }
       setSettings(norm); setSaved(JSON.stringify(norm)); setDevice(d); setDevices(list); setError(null)
       const reg = 'serviceWorker' in navigator ? await navigator.serviceWorker.getRegistration() : undefined
       setThisEndpoint((await reg?.pushManager?.getSubscription())?.endpoint ?? null)
     } catch (e) { setError(errorMessage(e)) }
-  }, [])
+  }, [user])
   React.useEffect(() => { void load() }, [load])
 
   const zones = React.useMemo(() => {
@@ -81,7 +82,7 @@ export function RemindersCard() {
           {device === 'blocked' && <Alert variant="warning">Notifications are blocked for this site. Allow them in your browser or phone settings (Site settings → Notifications), then reload this page.</Alert>}
           {device === 'disconnected' && (
             <div className="space-y-3">
-              <Alert variant="warning">Reminders stopped reaching this device: its notification registration expired (this can happen after reinstalling the app or clearing browser data). Tap Reconnect to fix it.</Alert>
+              <Alert variant="warning">This device’s registration couldn’t be renewed automatically. Tap Reconnect to fix it.</Alert>
               <Button disabled={!!busy} onClick={() => void run('re', () => rem.reconnectThisDevice(user!.id), 'Device reconnected. Try “Send test”.')}>
                 {busy === 're' ? <Spinner /> : <Bell />} Reconnect this device
               </Button>

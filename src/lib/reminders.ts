@@ -77,8 +77,54 @@ function deviceLabel(): string {
   return `${os} · ${br}`
 }
 
+// ------------------------------------------------------------------
+// Automatic upkeep: once notifications are allowed on a device, the app keeps
+// that device registered for whoever is logged in, without any button.
+// Only "Turn off here" stops it (remembered on this device).
+// ------------------------------------------------------------------
+const OPT_OUT = 'mf-reminders-off-here'
+const PROMPT_DISMISSED = 'mf-reminders-prompt-dismissed'
+const store = {
+  get: (k: string) => { try { return localStorage.getItem(k) } catch { return null } },
+  set: (k: string, v: string | null) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v) } catch { /* private mode */ } },
+}
+export const optedOutHere = () => store.get(OPT_OUT) === '1'
+export function setOptOut(off: boolean) { store.set(OPT_OUT, off ? '1' : null) }
+export const promptDismissed = () => store.get(PROMPT_DISMISSED) === '1'
+export function dismissPrompt() { store.set(PROMPT_DISMISSED, '1') }
+
+/** Should the app offer the one-tap "Turn on daily reminders?" bar on this device? */
+export function shouldOfferReminders(): boolean {
+  if (isIOS() && !isStandalone()) return false
+  return pushSupported() && Notification.permission === 'default' && !optedOutHere() && !promptDismissed()
+}
+
+let checking: Promise<string> | null = null
+/** Silently make sure this device is registered for the logged-in user (no permission prompt). */
+export function keepDeviceRegistered(userId: string): Promise<string> {
+  if (checking) return checking
+  checking = (async () => {
+    if (isIOS() && !isStandalone()) return 'skipped'
+    if (!pushSupported() || Notification.permission !== 'granted' || optedOutHere()) return 'skipped'
+    const reg = await navigator.serviceWorker.getRegistration()
+    if (!reg) return 'skipped'
+    const sub = await reg.pushManager.getSubscription()
+    if (sub) {
+      const { data, error } = await supabase.from('push_subscriptions').select('id').eq('endpoint', sub.endpoint).maybeSingle()
+      if (error) return 'skipped'
+      if (data) return 'ok'
+    }
+    // Missing, expired, or registered to another account: make a fresh registration for this one.
+    if (sub) await sub.unsubscribe()
+    await enableOnThisDevice(userId)
+    return 'registered'
+  })().catch(() => 'failed').finally(() => { setTimeout(() => { checking = null }, 0) })
+  return checking
+}
+
 /** Ask permission, subscribe this browser, and save it for the signed-in user. */
 export async function enableOnThisDevice(userId: string): Promise<void> {
+  setOptOut(false)
   const perm = await Notification.requestPermission()
   if (perm !== 'granted') throw new Error(perm === 'denied'
     ? 'Notifications are blocked for this site. Allow them in your browser or phone settings, then try again.'
@@ -105,6 +151,7 @@ export async function enableOnThisDevice(userId: string): Promise<void> {
 }
 
 export async function disableOnThisDevice(): Promise<void> {
+  setOptOut(true)
   const reg = await navigator.serviceWorker.getRegistration()
   const sub = await reg?.pushManager.getSubscription()
   if (!sub) return
