@@ -60,7 +60,7 @@ export async function sendTo(db: Db, wp: WebPush, subs: Sub[], slot: string): Pr
     const base = s.app_url ?? ''
     const payload = JSON.stringify({ ...msg, url: `${base}#/money-out?new=1`, tag: `myfinance-${slot}` })
     try {
-      await wp.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: 2 * 60 * 60, urgency: 'normal' })
+      await wp.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: 2 * 60 * 60, urgency: 'high' })
       sent++
       await db.from('push_subscriptions').update({ last_success_at: new Date().toISOString(), failure_count: 0 }).eq('id', s.id)
     } catch (e) {

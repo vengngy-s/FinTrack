@@ -65,6 +65,7 @@ describe('send-reminders function', () => {
       // Encrypt for real to prove the keys and payload are valid Web Push input.
       const req = webpush.generateRequestDetails(sub, payload, opts)
       expect(req.headers['Content-Encoding']).toBe('aes128gcm')
+      expect(req.headers.Urgency).toBe('high') // delivered at once, even when the phone is idle
       expect(String(req.headers.Authorization)).toMatch(/^vapid t=/)
       calls.push({ endpoint: sub.endpoint, payload: JSON.parse(payload) })
       return { statusCode: 201 }
