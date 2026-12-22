@@ -134,7 +134,15 @@ export function RemindersCard() {
             ) : <span className="text-sm">{settings.timezone}</span>}
             {settings.timezone !== rem.deviceTimeZone() && <Button variant="link" size="sm" onClick={() => set({ timezone: rem.deviceTimeZone() })}>Use this device’s ({rem.deviceTimeZone()})</Button>}
           </div>
-          <Button disabled={!changed || !orderOk || !!busy} onClick={() => void run('save', () => rem.saveReminderSettings(user!.id, settings), 'Reminder schedule saved')}>
+          <Button disabled={!changed || !orderOk || !!busy} onClick={() => void run('save', () => {
+            // A reminder whose time (or switch) changed may fire again today at its new time.
+            const before = JSON.parse(saved) as rem.ReminderSettings
+            const reset: Record<string, null> = {}
+            for (const { key } of SLOTS) {
+              if (before[`${key}_time`] !== settings[`${key}_time`] || before[`${key}_on`] !== settings[`${key}_on`]) reset[`last_${key}_date`] = null
+            }
+            return rem.saveReminderSettings(user!.id, { ...settings, ...reset } as Partial<rem.ReminderSettings>)
+          }, 'Reminder schedule saved')}>
             {busy === 'save' && <Spinner />} Save schedule
           </Button>
         </div>
