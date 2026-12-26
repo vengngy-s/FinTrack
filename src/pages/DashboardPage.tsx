@@ -1,6 +1,7 @@
 import * as React from 'react'
 import { Link } from 'react-router-dom'
-import { ArrowDownCircle, ArrowUpCircle, Percent, PiggyBank, Target, Wallet } from 'lucide-react'
+import { ArrowDownCircle, ArrowUpCircle, Percent, PiggyBank, Plus, Target, Wallet } from 'lucide-react'
+import { ExpenseDialog } from './MoneyOutPage'
 import { Button } from '@/components/ui/button'
 import { Alert } from '@/components/ui/misc'
 import { TBody, TD, TH, THead, TR, Table } from '@/components/ui/table'
@@ -27,7 +28,8 @@ export default function DashboardPage() {
   const { profile, dateFormat } = useAuth()
   const { expense: categories, expenseName } = useCategories()
   const theme = useChartTheme()
-  const { data, budgets, error } = useFinanceData()
+  const { data, budgets, error, reload } = useFinanceData()
+  const [adding, setAdding] = React.useState(false)
   const [period, setPeriod] = usePersistentState<PeriodValue>('mf-dashboard-period', defaultPeriod())
 
   const earliest = React.useMemo(() => {
@@ -72,7 +74,10 @@ export default function DashboardPage() {
   return (
     <>
       <PageHeader title={firstName ? `Hello, ${firstName}` : 'Dashboard'} description={`Your finances for ${label.toLowerCase().startsWith('custom') ? 'the chosen period' : label.toLowerCase()} · USD`}
-        actions={<PeriodFilter value={period} onChange={setPeriod} />} />
+        actions={<>
+          <PeriodFilter value={period} onChange={setPeriod} />
+          <Button onClick={() => setAdding(true)}><Plus /> Add expense</Button>
+        </>} />
       {error && <Alert variant="error" className="mb-4">{error}</Alert>}
       {!view ? (!error && <LoadingRows />) : (
         <>
@@ -114,6 +119,20 @@ export default function DashboardPage() {
             </ChartCard>
           </div>
         </>
+      )}
+
+      {/* Quick add on phones: always within thumb reach */}
+      <Button aria-label="Add expense" onClick={() => setAdding(true)}
+        className="fixed bottom-5 right-5 z-30 h-14 w-14 rounded-full p-0 shadow-lg lg:hidden [&_svg]:size-6">
+        <Plus />
+      </Button>
+
+      {adding && (
+        <ExpenseDialog
+          entry={null}
+          onClose={() => setAdding(false)}
+          onSaved={(again) => { if (!again) setAdding(false); void reload() }}
+        />
       )}
     </>
   )
